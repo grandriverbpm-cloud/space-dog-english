@@ -36,62 +36,147 @@ h1 small{font-size:.5em;color:#c7d8ff}header>div{display:flex;gap:4px;flex-shrin
 @media(max-width:650px) and (orientation:portrait){.wardrobe{max-height:27dvh}.reward-views .reward-preview svg{max-height:25dvh}.petpanel .gear-label{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.pet.transforming .evoArt{animation:none}}
 
-/* V5.2: approved 11-cell 3D evolution sheet; retain vector clothing preview. */
-.portrait,.equippedArt{display:none}
-.art-ready .pet .portrait{display:block;margin:0 auto;width:min(100%,36dvh,290px);aspect-ratio:1;border-radius:16px;background-image:url('space-dog-v52-evolution.webp');background-repeat:no-repeat;background-size:400% 300%;background-position:var(--sprite-x,0%) var(--sprite-y,0%);box-shadow:0 0 18px #8ea5f633;transform-origin:center}
-.art-ready .pet>svg{display:none}
-.art-ready .pet .equippedArt{display:flex;min-height:0;justify-content:center;gap:3px;flex-wrap:wrap;margin-top:4px}
-.equippedArt span{font-size:16px;line-height:1.2;padding:3px;border:2px solid var(--item-color,#8ea5f6);border-radius:8px;background:#152449}
-.art-ready #wardPreview{width:min(100%,380px);max-width:none}
-.art-ready #wardPreview .pet{width:100%;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:8px}
-.art-ready #wardPreview .portrait{width:100%;grid-column:1;grid-row:1}
-.art-ready #wardPreview .pet>svg{display:block;width:100%;max-height:25dvh;grid-column:2;grid-row:1}
-.art-ready #wardPreview .equippedArt{grid-column:1/-1}
-.art-ready .reward-views .portrait{width:min(100%,27dvh);border-radius:12px}
-.art-ready .reward-views .equippedArt{display:none}
-.art-ready .pet.happy .portrait{animation:portraitHop .65s ease-in-out 3}
-.art-ready .pet.thinking .portrait{animation:portraitTilt .6s ease-in-out 2}
-.art-ready .pet.talking:not(.happy):not(.thinking):not(.transforming) .portrait{animation:portraitTalk .65s ease-in-out infinite}
-.art-ready .pet.transforming .portrait{animation:portraitEvolve 1.6s cubic-bezier(.2,.8,.2,1) both}
-#prize[data-tier="evolution"] #beforePreview .portrait{animation:oldGlow 1.6s ease both}
-@keyframes portraitHop{50%{transform:translateY(-7px) rotate(-2deg)}}
-@keyframes portraitTilt{50%{transform:rotate(3deg)}}
-@keyframes portraitTalk{50%{transform:scale(1.015)}}
-@keyframes portraitEvolve{0%{opacity:0;transform:scale(.7);filter:brightness(2.8) blur(5px)}35%{opacity:1;filter:brightness(2.2) drop-shadow(0 0 20px #fff8cc);transform:scale(1.08)}70%{transform:scale(.98);filter:brightness(1.2) drop-shadow(0 0 10px #bceaff)}100%{transform:scale(1);filter:none}}
-@keyframes oldGlow{0%,20%{filter:none;opacity:1}55%{filter:brightness(1.7);opacity:.7}100%{filter:none;opacity:.9}}
-@media(max-width:650px) and (orientation:portrait){.art-ready .pet .portrait{width:min(100%,17dvh)}.art-ready #wardPreview .portrait{width:100%}.art-ready .pet .equippedArt{margin-top:2px;gap:2px}.equippedArt span{font-size:12px;padding:1px}.art-ready .reward-views .portrait{width:min(100%,25dvh)}}
-@media(max-height:530px) and (orientation:landscape){.art-ready .pet .portrait{width:min(100%,38dvh)}.art-ready .reward-views .portrait{width:min(100%,25dvh)}}
-@media(max-height:650px) and (orientation:portrait){.art-ready .pet .portrait{width:min(100%,14dvh)}.art-ready #wardPreview .portrait{width:100%}}
-@media(prefers-reduced-motion:reduce){.art-ready .pet .portrait{animation:none!important}}
+
+/* V5.3 layered, live animated character; no character photo or image sprite. */
+.pet{width:min(100%,320px);margin:auto;--trimColor:#f6d995;--evoColor:#70ade8;--suitColor:#70ade8}
+#pet{cursor:pointer;touch-action:manipulation}
+#pet:focus-visible{outline:3px solid #ffe58b;border-radius:18px}
+.pet .liveDog{width:100%;max-height:38dvh;display:block;overflow:visible}
+.liveDog .stage,.liveDog .wear,.liveDog .dogMouth,.liveDog .bootsArt,.liveDog .buddyArt{display:none}
+.pet[data-evo="0"] .liveDog .stage0,.pet[data-evo="1"] .liveDog .stage1,.pet[data-evo="2"] .liveDog .stage2,.pet[data-evo="3"] .liveDog .stage3,.pet[data-evo="4"] .liveDog .stage4,.pet[data-evo="5"] .liveDog .stage5,.pet[data-evo="6"] .liveDog .stage6,.pet[data-evo="7"] .liveDog .stage7,.pet[data-evo="8"] .liveDog .stage8,.pet[data-evo="9"] .liveDog .stage9,.pet[data-evo="10"] .liveDog .stage10{display:block}
+.pet[data-g1="1"] .liveDog .wear1,.pet[data-g2="1"] .liveDog .wear2,.pet[data-g3="1"] .liveDog .wear3,.pet[data-g4="1"] .liveDog .wear4,.pet[data-g5="1"] .liveDog .wear5,.pet[data-g6="1"] .liveDog .wear6,.pet[data-boots="1"] .liveDog .bootsArt,.pet[data-buddy="1"] .liveDog .buddyArt{display:block}
+.wingShape{fill:url(#wing)}.pet[data-evo="10"] .wingShape{fill:url(#goldwing)}
+/* individual transform origins preserve stable rig joints */
+.dogRig{transform-origin:160px 275px;animation:liveBreathe 3.2s ease-in-out infinite}
+.dogTail{transform-origin:212px 240px;animation:liveWag .82s ease-in-out infinite}
+.dogEar{transform-box:fill-box;transform-origin:50% 5%}
+.earL{animation:earTwitch 4.5s ease-in-out infinite}.earR{animation:earTwitch 4.5s 1.2s ease-in-out infinite reverse}
+.dogEye{transform-box:fill-box;transform-origin:center;animation:liveBlink 5.2s infinite}
+.dogHead{transform-origin:160px 169px}.dogMouth{transform-origin:160px 149px}
+.pet.talking .dogSmile{display:none}.pet.talking .dogMouth{display:block;animation:liveTalk .38s ease-in-out infinite}
+.pet.talking .dogHead{animation:headTalk 1.2s ease-in-out infinite}
+.pet.happy .dogRig{animation:liveHappy .65s cubic-bezier(.3,.1,.5,1) 3}
+.pet.happy .rightArm{transform-origin:231px 189px;animation:liveWave .5s ease-in-out 4}
+.pet.happy .dogTail{animation:liveWag .24s ease-in-out infinite}
+.pet.thinking .dogHead{animation:liveThink .65s ease-in-out 2}
+.pet[data-evo="2"]:not(.happy):not(.thinking):not(.transforming) .dogRig,.pet[data-evo="4"]:not(.happy):not(.thinking):not(.transforming) .dogRig{animation:liveHover 2.1s ease-in-out infinite}
+.jetFlame{transform-origin:160px 246px;animation:flamePulse .19s ease-in-out infinite alternate}
+.mechLights{animation:mechPulse 1.2s ease-in-out infinite}
+.littleBot{transform-origin:272px 269px;animation:botBob 1.8s ease-in-out infinite}
+.orbitRing{transform-origin:160px 158px;animation:ringTurn 7s linear infinite}
+.shieldPulse{transform-origin:244px 223px;animation:shieldShimmer 1.6s ease-in-out infinite}
+.wingLeft{transform-origin:127px 194px;animation:wingMove 1.3s ease-in-out infinite alternate}.wingRight{transform-origin:193px 194px;animation:wingMove 1.3s ease-in-out infinite alternate-reverse}
+.royalHalo{transform-origin:160px 97px;animation:haloTurn 8s linear infinite}
+.dogCape{transform-origin:160px 167px;animation:capeSway 2.5s ease-in-out infinite}
+.evolutionBurst{opacity:0;transform-origin:160px 150px;pointer-events:none}
+.pet.transforming .dogRig{animation:liveTransform 1.9s cubic-bezier(.2,.75,.15,1) both}
+.pet.transforming .evolutionBurst{animation:burstLight 1.9s ease both}
+#prize[data-tier="evolution"] #beforePreview .dogRig{animation:oldTransform 1.9s ease both}
+#prize[data-tier="evolution"] #beforePreview .evolutionBurst{animation:burstLight 1.9s ease both}
+#prize[data-tier="epic"] #prizePreview .dogRig{animation:liveHappy .65s ease-in-out 3}
+@keyframes liveBreathe{50%{transform:scaleY(1.025)}}
+@keyframes liveWag{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(15deg)}}
+@keyframes earTwitch{0%,83%,100%{transform:rotate(0)}88%{transform:rotate(-5deg)}93%{transform:rotate(3deg)}}
+@keyframes liveBlink{0%,92%,100%{transform:scaleY(1)}95%,97%{transform:scaleY(.06)}}
+@keyframes liveTalk{0%,100%{transform:scaleY(.2)}40%{transform:scaleY(1)}70%{transform:scaleY(.48)}}
+@keyframes headTalk{50%{transform:rotate(-1.8deg)}}
+@keyframes liveHappy{0%,100%{transform:translateY(0)}45%{transform:translateY(-19px) rotate(-3deg)}75%{transform:translateY(-4px) rotate(1deg)}}
+@keyframes liveWave{50%{transform:rotate(-28deg) translateY(-6px)}}
+@keyframes liveThink{50%{transform:rotate(8deg)}}
+@keyframes liveHover{50%{transform:translateY(-8px)}}
+@keyframes flamePulse{to{transform:scaleY(.65);opacity:.65}}
+@keyframes mechPulse{50%{opacity:.45;filter:drop-shadow(0 0 5px #affaff)}}
+@keyframes botBob{50%{transform:translateY(-5px)}}
+@keyframes ringTurn{0%{transform:rotate(-22deg)}100%{transform:rotate(338deg)}}
+@keyframes shieldShimmer{50%{opacity:.7;transform:scale(1.055)}}
+@keyframes wingMove{from{transform:rotate(-5deg) scaleX(.92)}to{transform:rotate(5deg) scaleX(1)}}
+@keyframes haloTurn{to{transform:rotate(360deg)}}
+@keyframes capeSway{50%{transform:skewX(3deg)}}
+@keyframes liveTransform{0%{transform:scale(.68);opacity:0;filter:brightness(2.8)}25%{opacity:.9;filter:brightness(3) drop-shadow(0 0 16px #ffffe4)}55%{transform:scale(1.08);opacity:1;filter:brightness(1.5) drop-shadow(0 0 12px #a5efff)}100%{transform:scale(1);opacity:1;filter:none}}
+@keyframes oldTransform{0%,15%{transform:scale(1);filter:none}40%{transform:scale(.85);filter:brightness(2.5);opacity:.45}100%{transform:scale(.92);filter:none;opacity:.8}}
+@keyframes burstLight{0%{opacity:0;transform:scale(.65) rotate(-9deg)}25%{opacity:1;transform:scale(1) rotate(12deg)}55%{opacity:.75;transform:scale(1.08) rotate(-9deg)}100%{opacity:0;transform:scale(1.2)}}
+.reward-views .pet .liveDog{max-height:26dvh}
+#wardPreview .pet .liveDog{max-height:26dvh}
+@media(max-width:650px) and (orientation:portrait){.layout{grid-template-rows:minmax(0,.76fr) minmax(0,1.24fr)}.pet{width:min(78%,260px)}.pet .liveDog{max-height:21dvh}.reward-views .pet .liveDog{max-height:24dvh}#wardPreview .pet .liveDog{max-height:24dvh}}
+@media(max-height:650px) and (orientation:portrait){.pet .liveDog{max-height:16dvh}}
+@media(max-height:530px) and (orientation:landscape){.pet .liveDog{max-height:40dvh}.reward-views .pet .liveDog{max-height:23dvh}}
+@media(prefers-reduced-motion:reduce){.pet .liveDog *{animation:none!important;transition:none!important}}
 </style></head>
-<body><main><header><h1>🐾 太空小狗英語大冒險 <small>V5.2</small></h1><div><button id="review" aria-label="錯題複習">🔁 0</button> <button id="closet" aria-label="衣櫃">🎁</button> <button id="settings" aria-label="家長設定">⚙️</button></div></header><div class="layout">
-<section class="panel petpanel"><strong id="name">太空小狗</strong><div class="pet" id="pet" data-gear="0"><div class="portrait" role="img" aria-label="太空幼犬 3D 造型"></div><div class="equippedArt" aria-label="已穿戴配件圖示"></div><svg viewBox="0 0 220 190" role="img" aria-label="會動的太空小狗">
-<g class="evolution evo2"><path d="M28 140 Q110 183 192 140 L177 168 Q110 194 43 168Z" fill="#67c5e9" stroke="#fff" stroke-width="3"/><path d="M43 166h134" stroke="#b8ffdf" stroke-width="5" stroke-linecap="round"/></g><g class="evolution evo4"><circle cx="110" cy="91" r="88" fill="#6ecfff13" stroke="#85f6ef" stroke-width="4" stroke-dasharray="9 5"/></g><ellipse cx="110" cy="175" rx="73" ry="10" fill="#0003"/><g class="spark" fill="#ffe58b"><path d="M19 42l4 11 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M197 18l4 11 12 4-12 4-4 12-4-12-12-4 12-4z"/><path d="M190 107l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
-<g class="evoArt e9" stroke="#b6f9ff" stroke-width="3" fill="#dceeff88"><path d="M72 133Q5 95 12 45Q43 76 74 91L89 130Z"/><path d="M148 133Q215 95 208 45Q177 76 146 91L131 130Z"/></g>
-<g class="evoArt e10" stroke="#ffe69a" stroke-width="3" fill="#c979fa66"><circle cx="110" cy="92" r="91" stroke-dasharray="5 7"/><path d="M73 135Q4 113 5 28Q32 66 83 92L95 127Z"/><path d="M147 135Q216 113 215 28Q188 66 137 92L125 127Z"/><path d="M110 0l6 12 14 2-10 9 2 14-12-7-12 7 2-14-10-9 14-2z" fill="#ffdd74"/></g>
-<g class="evoArt e7" stroke="#d9a3ff" fill="none" stroke-width="3"><ellipse cx="110" cy="108" rx="104" ry="31" transform="rotate(-22 110 108)"/><circle cx="21" cy="132" r="6" fill="#d9a3ff"/></g>
-<g class="puppy"><g class="tail"><path d="M150 153Q195 155 190 126Q180 111 173 127Q175 140 151 137Z" fill="#ad7959" stroke="#74492f" stroke-width="2"/></g>
-<g class="gear g4"><rect x="145" y="108" width="49" height="59" rx="15" fill="var(--gear)" stroke="#fff" stroke-width="3"/><rect x="165" y="132" width="25" height="23" rx="7" fill="var(--accent)" stroke="#74492f" stroke-width="2"/><path d="M160 109q0-12 13-12t13 12" fill="none" stroke="var(--gear)" stroke-width="6"/></g>
-<rect x="64" y="100" width="92" height="72" rx="35" fill="#d9e8ff"/><ellipse cx="78" cy="163" rx="19" ry="10" fill="#f4d5a5"/><ellipse cx="142" cy="163" rx="19" ry="10" fill="#f4d5a5"/><rect x="92" y="128" width="36" height="25" rx="8" fill="#738fda"/><path d="M110 132l4 7 8 1-6 5 2 8-8-4-8 4 2-8-6-5 8-1z" fill="#ffdc77"/>
-<g class="gear g4"><path d="M79 119Q78 144 98 160M141 119Q140 144 122 160" fill="none" stroke="#fff" stroke-width="13"/><path d="M79 119Q78 144 98 160M141 119Q140 144 122 160" fill="none" stroke="var(--gear)" stroke-width="9"/><rect x="98" y="149" width="24" height="9" rx="4" fill="var(--accent)"/></g><circle cx="110" cy="76" r="69" fill="#a9d8f3" stroke="#e7f6ff" stroke-width="5"/><ellipse cx="65" cy="78" rx="22" ry="36" fill="#ad7959" transform="rotate(20 65 78)"/><ellipse cx="155" cy="78" rx="22" ry="36" fill="#ad7959" transform="rotate(-20 155 78)"/><ellipse cx="110" cy="79" rx="49" ry="43" fill="#f4d5a5"/><ellipse cx="110" cy="97" rx="30" ry="20" fill="#fff1d9"/><g class="eyes" fill="#30263a"><ellipse cx="92" cy="73" rx="6" ry="8"/><ellipse cx="128" cy="73" rx="6" ry="8"/><circle cx="90" cy="70" r="2" fill="#fff"/><circle cx="126" cy="70" r="2" fill="#fff"/></g><ellipse cx="110" cy="90" rx="9" ry="6" fill="#30263a"/><path class="smile" d="M99 100Q110 113 121 100" fill="none" stroke="#30263a" stroke-width="3" stroke-linecap="round"/><g class="mouth-open"><ellipse cx="110" cy="103" rx="10" ry="6" fill="#54323b"/><ellipse cx="110" cy="106" rx="5" ry="2" fill="#ef9bb0"/></g><path d="M65 42Q87 17 114 23" stroke="white" stroke-width="6" fill="none" stroke-linecap="round"/>
-<g class="evolution evo1"><rect x="40" y="107" width="22" height="48" rx="8" fill="#80cdea" stroke="white" stroke-width="3"/><rect x="158" y="107" width="22" height="48" rx="8" fill="#80cdea" stroke="white" stroke-width="3"/><path d="M46 155l5 17 5-17M164 155l5 17 5-17" fill="#ffd775" stroke="#ff9958" stroke-width="3"/></g><g class="evolution evo3"><rect x="171" y="118" width="39" height="38" rx="10" fill="#b3c8fa" stroke="#fff" stroke-width="3"/><path d="M190 118v-9" stroke="#fff" stroke-width="3"/><circle cx="190" cy="107" r="4" fill="#ffdb79"/><circle cx="184" cy="132" r="3" fill="#243a72"/><circle cx="198" cy="132" r="3" fill="#243a72"/><path d="M184 143h14" stroke="#243a72" stroke-width="3"/></g><!-- Evolution equipment remains separate from collectible gear. -->
-<g class="evoArt e1" fill="#ffc060" stroke="#fff" stroke-width="2"><path d="M64 116l16 8-7 15-15-6zM156 116l-16 8 7 15 15-6z"/><circle cx="110" cy="145" r="9" fill="#ffe697"/></g>
-<g class="evoArt e3" fill="#ef697f" stroke="#fff" stroke-width="2"><path d="M63 108l18 12-9 24-18-9zM157 108l-18 12 9 24 18-9z"/><path d="M91 145l19-21 19 21-19 18z" fill="#ffde81"/></g>
-<g class="evoArt e5" fill="#9caabd" stroke="#e7f6ff" stroke-width="3"><rect x="44" y="111" width="25" height="40" rx="7"/><rect x="151" y="111" width="25" height="40" rx="7"/><path d="M77 146h66l-7 18H84z"/><path d="M91 137h38" stroke="#8cf9f0" stroke-width="5"/></g>
-<g class="evoArt e6" fill="#79e0b3" stroke="#fff" stroke-width="2"><path d="M70 121l18 10-6 15-19-9zM150 121l-18 10 6 15 19-9z"/><rect x="101" y="122" width="18" height="10" rx="3" fill="#ffe58b"/></g>
-<g class="evoArt e7" fill="#c68af1" stroke="#fff" stroke-width="2"><path d="M68 117l-18 16 12 12 21-12zM152 117l18 16-12 12-21-12z"/><path d="M95 147h30l5 12H90z"/></g>
-<g class="evoArt e8" fill="#ffe194" stroke="#fff" stroke-width="2"><path d="M65 116l17 8-7 26-24-12zM155 116l-17 8 7 26 24-12z"/><path d="M110 126l19 9-6 24-13 9-13-9-6-24z" fill="#75d9e8"/></g>
-<g class="evoArt e9" fill="#f7e8ff" stroke="#bdf7ff" stroke-width="2"><path d="M64 114l27 11-13 31-21-9zM156 114l-27 11 13 31 21-9z"/><path d="M110 137l6 9 11 2-8 8 2 11-11-6-11 6 2-11-8-8 11-2z" fill="#ffe891"/></g>
-<g class="evoArt e10" fill="#fbd36c" stroke="#fff3bd" stroke-width="3"><path d="M56 112l29 13-12 32-25-12zM164 112l-29 13 12 32 25-12z"/><path d="M85 147l25-22 25 22-25 21z" fill="#bff8ff"/></g>
-<g class="bootsArt" fill="#b9d6ff" stroke="#fff" stroke-width="2"><rect x="59" y="154" width="38" height="20" rx="9"/><rect x="123" y="154" width="38" height="20" rx="9"/><path d="M65 168h26M129 168h26" stroke="#71def4" stroke-width="4"/></g>
-<g class="gear g1"><path d="M80 121l28 9-28 13z M140 121l-28 9 28 13z" fill="var(--gear)" stroke="#fff" stroke-width="2"/><circle cx="110" cy="130" r="7" fill="var(--accent)"/></g>
-<g class="gear g2"><path d="M78 44Q76 17 109 17Q143 17 146 44Z" fill="var(--gear)" stroke="#fff" stroke-width="2"/><path d="M103 44Q148 33 163 47Q139 54 103 49Z" fill="var(--accent)"/><circle cx="110" cy="16" r="4" fill="var(--accent)"/></g>
-<g class="gear g3" stroke="var(--gear)" stroke-width="5" fill="#ffffff35"><rect x="72" y="61" width="35" height="25" rx="10"/><rect x="113" y="61" width="35" height="25" rx="10"/><path d="M107 72h6" fill="none"/></g>
-<g class="gear g5"><path d="M72 37l-4-26 25 15 17-23 17 23 25-15-4 26Z" fill="var(--gear)" stroke="#fff" stroke-width="2"/><circle cx="110" cy="26" r="7" fill="var(--accent)"/></g>
-<g class="gear g6"><path d="M61 68Q58 18 110 18Q162 18 159 68" fill="none" stroke="var(--gear)" stroke-width="9"/><rect x="48" y="66" width="22" height="37" rx="10" fill="var(--gear)" stroke="var(--accent)" stroke-width="3"/><rect x="150" y="66" width="22" height="37" rx="10" fill="var(--gear)" stroke="var(--accent)" stroke-width="3"/></g>
-</g><g class="buddyArt" transform="translate(175 132)" fill="#93dbed" stroke="#fff" stroke-width="2"><rect width="37" height="30" rx="8"/><path d="M18 0v-7"/><circle cx="18" cy="-8" r="3" fill="#fbe28a"/><circle cx="11" cy="11" r="3" fill="#21315c"/><circle cx="26" cy="11" r="3" fill="#21315c"/><path d="M11 21q7 5 15 0" stroke="#21315c" fill="none"/></g></svg></div><span class="gear-label" id="gearLabel"></span><button id="stageButton" class="stage-button" aria-label="星際成長任務"></button><strong id="level"></strong><div class="progress"><i id="bar"></i></div><div class="muted" id="reward"></div><button id="claim" class="claim" hidden>🎁 領取待開寶箱</button></section>
+<body><main><header><h1>🐾 太空小狗英語大冒險 <small>V5.3</small></h1><div><button id="review" aria-label="錯題複習">🔁 0</button> <button id="closet" aria-label="衣櫃">🎁</button> <button id="settings" aria-label="家長設定">⚙️</button></div></header><div class="layout">
+<section class="panel petpanel"><strong id="name">太空小狗</strong><div class="pet" id="pet" data-gear="0" role="button" tabindex="0" aria-label="點擊小狗，看專屬動作"><svg class="liveDog" viewBox="0 0 320 320" role="img" aria-label="可動太空小狗" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <radialGradient id="fur" cx=".32" cy=".24" r=".83"><stop stop-color="#fff0cc"/><stop offset=".52" stop-color="#eeb776"/><stop offset="1" stop-color="#bc7540"/></radialGradient>
+ <radialGradient id="ear" cx=".34" cy=".22" r=".84"><stop stop-color="#d58b48"/><stop offset=".55" stop-color="#af5b27"/><stop offset="1" stop-color="#75401e"/></radialGradient>
+ <radialGradient id="muzzle" cx=".38" cy=".24" r=".84"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#f0d2a0"/></radialGradient>
+ <linearGradient id="suit" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".28" stop-color="var(--suitColor,#60a8f0)"/><stop offset=".72" stop-color="var(--suitColor,#60a8f0)"/><stop offset="1" stop-color="#17294f"/></linearGradient>
+ <linearGradient id="armor" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff9dd"/><stop offset=".33" stop-color="var(--trimColor,#f3d27a)"/><stop offset=".75" stop-color="#c18b45"/><stop offset="1" stop-color="#704626"/></linearGradient>
+ <linearGradient id="steel" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f7fbff"/><stop offset=".3" stop-color="#a8c2e4"/><stop offset=".62" stop-color="#56799e"/><stop offset="1" stop-color="#263c65"/></linearGradient>
+ <linearGradient id="glass" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#c7faff" stop-opacity=".38"/><stop offset=".55" stop-color="#72c5f6" stop-opacity=".08"/><stop offset="1" stop-color="#3169c5" stop-opacity=".28"/></linearGradient>
+ <linearGradient id="flame" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff9a6"/><stop offset=".5" stop-color="#ffbc50"/><stop offset="1" stop-color="#fa7441" stop-opacity=".1"/></linearGradient>
+ <linearGradient id="wing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f9f6ff"/><stop offset=".35" stop-color="#ac96ff"/><stop offset=".8" stop-color="#50cafa" stop-opacity=".8"/><stop offset="1" stop-color="#9667ee" stop-opacity=".28"/></linearGradient>
+ <linearGradient id="goldwing" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fffef1"/><stop offset=".4" stop-color="#ffe57c"/><stop offset=".85" stop-color="#f3a33d" stop-opacity=".78"/><stop offset="1" stop-color="#fff5b1" stop-opacity=".3"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#fffbd1" stop-opacity=".9"/><stop offset=".5" stop-color="#c1efff" stop-opacity=".3"/><stop offset="1" stop-color="#7acafa" stop-opacity="0"/></radialGradient>
+ <radialGradient id="eye" cx=".3" cy=".25" r=".8"><stop stop-color="#825138"/><stop offset=".6" stop-color="#4b3028"/><stop offset="1" stop-color="#201823"/></radialGradient>
+ <linearGradient id="cape" x1="0" x2="1" y1="0" y2="1"><stop stop-color="var(--evoColor,#6bcb8a)"/><stop offset="1" stop-color="#213450"/></linearGradient>
+</defs>
+<circle cx="160" cy="153" r="132" fill="url(#light)" opacity=".25"/>
+<ellipse class="floorShadow" cx="160" cy="290" rx="97" ry="10" fill="#080f25" opacity=".45"/>
+<g class="stage stage7"><ellipse class="orbitRing" cx="160" cy="158" rx="140" ry="55" transform="rotate(-22 160 158)" fill="none" stroke="#c6a4ff" stroke-width="3" stroke-dasharray="8 7"/><circle cx="35" cy="201" r="6" fill="#e3c9ff"/><circle cx="286" cy="115" r="6" fill="#e3c9ff"/></g>
+<g class="stage stage10"><circle class="royalHalo" cx="160" cy="97" r="77" stroke="#ffe374" stroke-width="5" stroke-dasharray="22 9" fill="none"/><circle cx="160" cy="97" r="88" fill="none" stroke="#fff5af" stroke-width="1.5"/></g>
+<g class="dogRig">
+ <!-- Layers behind the torso: tail, vehicle thrusters, capes, wings and backpack. -->
+ <g class="dogTail"><path d="M207 230Q263 237 263 198Q282 181 284 211Q275 251 215 250Z" fill="url(#fur)" stroke="#8c5734" stroke-width="2"/><path d="M263 198q15-16 20 6" fill="none" stroke="#fff1d0" stroke-width="6" stroke-linecap="round"/></g>
+ <g class="stage stage2"><g fill="url(#steel)" stroke="#1b416e" stroke-width="3"><rect x="46" y="145" width="48" height="102" rx="20"/><rect x="226" y="145" width="48" height="102" rx="20"/></g><path d="M56 176h28M236 176h28" stroke="#80f4ff" stroke-width="7" stroke-linecap="round"/><g fill="url(#flame)" class="jetFlame"><path d="M56 247h28l-8 40-6-12-6 15Z"/><path d="M236 247h28l-8 40-6-12-6 15Z"/></g></g>
+ <g class="stage stage3"><rect x="53" y="165" width="49" height="79" rx="11" fill="#d44a45" stroke="#fff1dd" stroke-width="3"/><rect x="64" y="177" width="27" height="18" rx="4" fill="#f8e9cf"/><path d="M70 186h15M77.5 179v14" stroke="#d44a45" stroke-width="3"/></g>
+ <g class="stage stage6 stage7 stage8"><path class="dogCape" d="M105 167Q60 206 45 282Q108 296 157 260Q212 296 275 282Q260 209 215 167Z" fill="url(#cape)" stroke="var(--trimColor)" stroke-width="4"/><path d="M88 220l-22 52M232 220l22 52" stroke="#ffffff46" stroke-width="3"/></g>
+ <g class="stage stage9 stage10"><g class="wingLeft"><path class="wingShape" d="M122 216Q55 211 14 83Q61 118 111 141Q67 103 47 43Q104 96 136 166Z" stroke="#e9eeff" stroke-width="2.5"/><path d="M117 196Q61 163 28 109M128 169Q81 110 57 65" fill="none" stroke="#fff9dc" stroke-width="3" stroke-linecap="round"/></g><g class="wingRight"><path class="wingShape" d="M198 216Q265 211 306 83Q259 118 209 141Q253 103 273 43Q216 96 184 166Z" stroke="#e9eeff" stroke-width="2.5"/><path d="M203 196Q259 163 292 109M192 169Q239 110 263 65" fill="none" stroke="#fff9dc" stroke-width="3" stroke-linecap="round"/></g></g>
+ <g class="wear wear4"><rect x="219" y="173" width="43" height="83" rx="15" fill="var(--gear4)" stroke="#edf4ff" stroke-width="3"/><rect x="228" y="195" width="28" height="25" rx="6" fill="#243c6c"/><path d="M233 208h17" stroke="#b9f2ff" stroke-width="4" stroke-linecap="round"/></g>
+ <!-- Hind legs, body, arms; each visible part is individual vector geometry. -->
+ <g class="dogLegs"><rect x="102" y="230" width="53" height="51" rx="22" fill="url(#suit)" stroke="#344968" stroke-width="2"/><rect x="165" y="230" width="53" height="51" rx="22" fill="url(#suit)" stroke="#344968" stroke-width="2"/><ellipse cx="124" cy="271" rx="28" ry="17" fill="url(#fur)" stroke="#a16039" stroke-width="1.7"/><ellipse cx="196" cy="271" rx="28" ry="17" fill="url(#fur)" stroke="#a16039" stroke-width="1.7"/><path d="M113 270v9M128 270v9M185 270v9M200 270v9" stroke="#af7045" stroke-width="2" stroke-linecap="round"/></g>
+ <g class="dogTorso"><path d="M109 151Q87 185 93 235Q99 258 160 258Q221 258 227 235Q233 185 211 151Z" fill="url(#suit)" stroke="#2f496a" stroke-width="2.5"/><path d="M116 179Q160 206 204 179L209 221Q160 245 111 221Z" fill="#edf5ff" opacity=".32"/><path d="M107 230Q160 254 213 230" fill="none" stroke="#243a61" stroke-width="12" stroke-linecap="round"/><rect x="147" y="233" width="26" height="14" rx="4" fill="url(#armor)" stroke="#f6eeb5" stroke-width="1.5"/><circle cx="160" cy="205" r="21" fill="#183f72" stroke="var(--trimColor)" stroke-width="4"/><g fill="#fff0b5"><ellipse cx="160" cy="210" rx="8" ry="6"/><circle cx="150" cy="200" r="4"/><circle cx="160" cy="197" r="4"/><circle cx="170" cy="200" r="4"/></g></g>
+ <g class="dogArm leftArm"><rect x="70" y="179" width="39" height="70" rx="19" transform="rotate(16 90 197)" fill="url(#suit)" stroke="#324e73" stroke-width="2"/><ellipse cx="83" cy="240" rx="19" ry="17" fill="url(#fur)" stroke="#a26039" stroke-width="2"/></g>
+ <g class="dogArm rightArm"><rect x="211" y="179" width="39" height="70" rx="19" transform="rotate(-16 231 197)" fill="url(#suit)" stroke="#324e73" stroke-width="2"/><ellipse cx="237" cy="240" rx="19" ry="17" fill="url(#fur)" stroke="#a26039" stroke-width="2"/></g>
+ <g class="stage stage1"><path d="M92 178l29 15-10 16-31-17zM228 178l-29 15 10 16 31-17z" fill="url(#steel)" stroke="#ffe3ad" stroke-width="2"/><rect x="112" y="228" width="20" height="18" rx="4" fill="#60452c"/></g>
+ <g class="stage stage3"><path d="M76 172l38 10 1 26-38-8zM244 172l-38 10-1 26 38-8z" fill="url(#steel)" stroke="#f78b73" stroke-width="3"/><path d="M140 183h40v26h-40z" fill="#fff2d0" opacity=".7"/><path d="M153 185h14v22h-14zM149 190h22v12h-22z" fill="#dc5148"/></g>
+ <g class="stage stage5"><g fill="url(#steel)" stroke="#5de0ff" stroke-width="3"><path d="M61 172l47-2 14 26-20 33-43-5-8-30z"/><path d="M259 172l-47-2-14 26 20 33 43-5 8-30z"/><rect x="68" y="222" width="41" height="35" rx="9"/><rect x="211" y="222" width="41" height="35" rx="9"/><path d="M88 249h65v34H87L80 272zM232 249h-65v34h66l7-11z"/><path d="M109 167l51 16 51-16 10 44-33 24h-56l-33-24z"/></g><g class="mechLights" stroke="#a0f9ff" stroke-width="5" stroke-linecap="round"><path d="M78 188h20M222 188h20M102 264h27M191 264h27"/><path d="M146 203h28"/></g></g>
+ <g class="stage stage6 stage7 stage8 stage9 stage10"><path d="M79 170l38 11 8 24-45-8zM241 170l-38 11-8 24 45-8z" fill="url(#armor)" stroke="#fff2cb" stroke-width="2"/><path d="M117 184l43 14 43-14 11 33-54 25-54-25z" fill="url(#armor)" opacity=".88"/><path d="M160 193l17 19-17 19-17-19z" fill="#83e9ff" stroke="#fff" stroke-width="2"/></g>
+ <g class="bootsArt"><path d="M97 253h57v24q-25 14-57 0zM166 253h57v24q-25 14-57 0z" fill="url(#steel)" stroke="#c0ecff" stroke-width="2"/><path d="M108 273h34M177 273h34" stroke="#5feaff" stroke-width="4" stroke-linecap="round"/></g>
+ <g class="stage stage8"><g class="shieldPulse"><circle cx="244" cy="223" r="45" fill="#38baff" opacity=".24" stroke="#a5faff" stroke-width="4"/><circle cx="244" cy="223" r="36" fill="#237dc3" opacity=".65" stroke="#ffe783" stroke-width="4"/><path d="M244 198l17 10-4 25-13 12-13-12-4-25Z" fill="#ffe083" stroke="#fff8cc" stroke-width="2"/><circle cx="244" cy="217" r="7" fill="#fff8dc"/></g></g>
+ <!-- Main head, independently animated ears, eyes and mouth. -->
+ <g class="dogHead">
+  <g class="stage stage0 stage4"><circle cx="160" cy="103" r="91" fill="url(#glass)" stroke="#95cff8" stroke-width="7"/><path d="M79 73Q98 25 147 17" fill="none" stroke="#effbff" stroke-width="8" stroke-linecap="round" opacity=".8"/></g>
+  <g class="dogEar earL"><path d="M103 54Q62 48 52 90Q41 153 74 165Q107 172 110 113Z" fill="url(#ear)" stroke="#754224" stroke-width="2"/><path d="M74 73q-14 25-12 50" fill="none" stroke="#f0b47b" stroke-width="5" stroke-linecap="round" opacity=".45"/></g>
+  <g class="dogEar earR"><path d="M217 54Q258 48 268 90Q279 153 246 165Q213 172 210 113Z" fill="url(#ear)" stroke="#754224" stroke-width="2"/><path d="M246 73q14 25 12 50" fill="none" stroke="#f0b47b" stroke-width="5" stroke-linecap="round" opacity=".45"/></g>
+  <ellipse cx="160" cy="108" rx="76" ry="73" fill="url(#fur)" stroke="#ad6b43" stroke-width="2"/>
+  <path d="M149 39q-13 26-5 53q8 12 14 18q12-10 17-25q5-23-3-46z" fill="#fff0d5" opacity=".9"/>
+  <path d="M105 82q15-14 27-5M188 77q12-9 27 5" fill="none" stroke="#8d4d2a" stroke-width="5" stroke-linecap="round"/>
+  <g class="dogEye eyeL"><ellipse cx="127" cy="107" rx="19" ry="23" fill="#fffdf4"/><ellipse cx="130" cy="109" rx="15" ry="20" fill="url(#eye)"/><ellipse cx="132" cy="111" rx="8" ry="12" fill="#181724"/><circle cx="124" cy="99" r="5" fill="#fff"/><circle cx="136" cy="116" r="2.7" fill="#f9e6c7"/></g>
+  <g class="dogEye eyeR"><ellipse cx="193" cy="107" rx="19" ry="23" fill="#fffdf4"/><ellipse cx="190" cy="109" rx="15" ry="20" fill="url(#eye)"/><ellipse cx="188" cy="111" rx="8" ry="12" fill="#181724"/><circle cx="185" cy="99" r="5" fill="#fff"/><circle cx="195" cy="116" r="2.7" fill="#f9e6c7"/></g>
+  <ellipse cx="160" cy="145" rx="47" ry="33" fill="url(#muzzle)"/>
+  <ellipse cx="160" cy="130" rx="18" ry="12" fill="#2e2430"/><ellipse cx="155" cy="126" rx="7" ry="3.5" fill="#fff" opacity=".58"/><path d="M160 142v8" stroke="#6c4034" stroke-width="3" stroke-linecap="round"/>
+  <g class="dogSmile"><path d="M139 150Q160 175 181 150" fill="#452b33" stroke="#543332" stroke-width="2.8" stroke-linecap="round"/><path d="M149 160q11-5 22 0q-10 9-22 0" fill="#ee9b9b"/></g>
+  <g class="dogMouth"><ellipse cx="160" cy="156" rx="19" ry="15" fill="#462a34"/><ellipse cx="160" cy="163" rx="10" ry="5" fill="#f29ba9"/><path d="M150 146h20" stroke="#fff9e9" stroke-width="3" stroke-linecap="round"/></g>
+  <g class="puppyCheek" fill="#f59a81" opacity=".38"><ellipse cx="107" cy="140" rx="11" ry="5"/><ellipse cx="213" cy="140" rx="11" ry="5"/></g>
+  <g class="stage stage0 stage4"><path d="M74 134Q160 214 246 134" fill="none" stroke="#d0f1ff" stroke-width="6" stroke-linecap="round"/><path d="M92 55Q112 28 136 30" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/></g>
+  <g class="stage stage1"><path d="M108 47q52-24 104 0" stroke="#3f485f" stroke-width="12" fill="none"/><g fill="#ffd47b" stroke="#50637f" stroke-width="5"><ellipse cx="135" cy="46" rx="24" ry="15"/><ellipse cx="185" cy="46" rx="24" ry="15"/></g><path d="M122 41h12M172 41h12" stroke="#fff8cf" stroke-width="4" stroke-linecap="round"/></g>
+  <g class="stage stage3"><path d="M90 66Q90 15 160 14Q230 15 230 66L211 58Q160 38 109 58Z" fill="#dc474b" stroke="#fff1db" stroke-width="3"/><path d="M150 17h20v34h-20z" fill="#ffedc9"/><path d="M90 103Q160 63 230 103" stroke="#ffdbab" stroke-width="7" fill="none"/></g>
+  <g class="stage stage6"><path d="M95 47Q160 18 225 47L210 65Q160 54 110 65Z" fill="#eee7d3" stroke="#cfaa48" stroke-width="3"/><path d="M103 62q57-8 114 0q-57 25-114 0" fill="#233853" stroke="#cfaa48" stroke-width="3"/><circle cx="160" cy="47" r="10" fill="#64ca9a" stroke="#ffeca0" stroke-width="2"/></g>
+  <g class="stage stage7"><path d="M96 83l16-26 48 21 48-21 16 26-20 8-44-12-44 12z" fill="#a589f2" stroke="#e4d7ff" stroke-width="2"/><path d="M99 92h122" stroke="#c9b5ff" stroke-width="3" opacity=".7"/></g>
+  <g class="stage stage9 stage10"><path d="M104 54l-8-32 34 20 30-33 30 33 34-20-8 32z" fill="url(#armor)" stroke="#fff5c7" stroke-width="3"/><path d="M160 25l13 17-13 17-13-17z" fill="#a5f8ff" stroke="#fff" stroke-width="2"/></g>
+  <g class="wear wear2"><path d="M100 50Q104 11 160 11Q216 11 220 50Z" fill="var(--gear2)" stroke="#e7f2ff" stroke-width="3"/><path d="M157 50Q211 39 239 54Q203 67 157 61Z" fill="#ffd985" stroke="#fff2c4" stroke-width="2"/><circle cx="160" cy="13" r="5" fill="#fff0b8"/></g>
+  <g class="wear wear3" fill="#b5e8ff35" stroke="var(--gear3)" stroke-width="6"><rect x="102" y="87" width="49" height="36" rx="13"/><rect x="169" y="87" width="49" height="36" rx="13"/><path d="M151 103h18" fill="none"/></g>
+  <g class="wear wear5"><path d="M102 45l-9-31 34 17 33-26 33 26 34-17-9 31z" fill="var(--gear5)" stroke="#fff5d4" stroke-width="3"/><circle cx="160" cy="29" r="8" fill="#fff0b5"/></g>
+  <g class="wear wear6"><path d="M76 104Q70 16 160 16Q250 16 244 104" fill="none" stroke="var(--gear6)" stroke-width="10"/><rect x="64" y="91" width="26" height="48" rx="12" fill="var(--gear6)" stroke="#fff0ce" stroke-width="3"/><rect x="230" y="91" width="26" height="48" rx="12" fill="var(--gear6)" stroke="#fff0ce" stroke-width="3"/></g>
+ </g>
+ <g class="wear wear1"><path d="M113 178l45 14-45 20zM207 178l-45 14 45 20z" fill="var(--gear1)" stroke="#fff4e5" stroke-width="2.5"/><circle cx="160" cy="192" r="12" fill="#ffda81" stroke="#fff" stroke-width="2"/></g>
+ <!-- Saucer front sits over the pilot's body; head remains independently animated. -->
+ <g class="stage stage4"><path d="M58 214Q79 190 160 190Q241 190 262 214L287 244Q273 283 160 286Q47 283 33 244Z" fill="url(#steel)" stroke="#72d6fa" stroke-width="4"/><path d="M42 242Q160 265 278 242" fill="none" stroke="#2e62a6" stroke-width="11"/><ellipse cx="67" cy="243" rx="19" ry="14" fill="#ffe499" stroke="#fff4bf" stroke-width="3"/><ellipse cx="253" cy="243" rx="19" ry="14" fill="#ffe499" stroke="#fff4bf" stroke-width="3"/><path d="M136 210h48l8 28-32 18-32-18z" fill="#224e9a" stroke="#abeaff" stroke-width="3"/><path d="M130 276h60" stroke="#75edff" stroke-width="6" stroke-linecap="round"/><path d="M77 204Q160 162 243 204" fill="none" stroke="#bceeff" stroke-width="5"/></g>
+ <g class="stage stage6 buddyArt"><g class="littleBot"><ellipse cx="271" cy="277" rx="26" ry="8" fill="#09172c" opacity=".35"/><rect x="249" y="222" width="45" height="55" rx="16" fill="url(#steel)" stroke="#fff7dd" stroke-width="2"/><rect x="240" y="201" width="63" height="39" rx="17" fill="#283a62" stroke="#d6e9fd" stroke-width="4"/><path d="M271 199v-12" stroke="#b8e6f7" stroke-width="3"/><circle cx="271" cy="185" r="6" fill="#ffda7e"/><path d="M253 219q7-9 14 0M277 219q7-9 14 0" stroke="#7ef3ff" stroke-width="4" stroke-linecap="round" fill="none"/></g></g>
+</g>
+<g class="evolutionBurst" fill="#fff3a0"><circle cx="160" cy="150" r="132" fill="url(#light)"/><path d="M38 75l6 13 14 4-14 5-6 13-5-13-13-5 13-4zM275 59l6 13 14 4-14 5-6 13-5-13-13-5 13-4zM265 260l6 13 14 4-14 5-6 13-5-13-13-5 13-4zM54 260l6 13 14 4-14 5-6 13-5-13-13-5 13-4z"/></g>
+</svg></div><span class="gear-label" id="gearLabel"></span><button id="stageButton" class="stage-button" aria-label="星際成長任務"></button><strong id="level"></strong><div class="progress"><i id="bar"></i></div><div class="muted" id="reward"></div><button id="claim" class="claim" hidden>🎁 領取待開寶箱</button></section>
 <section class="panel game"><div class="tools"><span id="topic"></span><span id="count"></span></div><p class="instruction" id="instruction">先聽英文，再選圖片</p><div class="controls"><button class="primary" id="listen">🔊 聽英文</button><button id="slow">🐢 慢速</button></div><div class="answerword" id="words" hidden></div><div class="answerzh" id="answerzh" hidden></div><div class="answerphrase" id="sentence" hidden></div><div class="choices" id="choices"></div><div class="message" id="msg" aria-live="polite"></div><div class="nextrow"><button id="repeat" hidden>🔊 再跟念一次</button><button id="next" class="primary" hidden>念完了，下一題 ➜</button></div></section></div></main>
 <dialog id="config"><h2>家長設定</h2><p>小狗名字 <input id="petname" maxlength="18"></p><p>練習方式 <select id="mode"><option value="auto">循序學習</option><option value="word">聽單字</option><option value="sentence">聽短句</option><option value="speak">聽與跟念</option></select></p><p><label><input type="checkbox" id="show"> 答題前顯示英文</label></p><p id="stats"></p><p class="muted">跟念由孩子自行完成，不錄音、不評分。</p><details class="backup"><summary>學習存檔備份 / 還原</summary><p class="muted">複製備份文字到安全位置；換裝置時貼上還原。</p><textarea id="backupText" aria-label="備份文字" placeholder="備份文字"></textarea><div class="nextrow"><button id="backupExport">產生備份</button><button id="backupImport">還原備份</button></div><p id="backupStatus" aria-live="polite"></p></details><button id="close">完成</button></dialog>
-<dialog id="ward"><h2>小狗衣櫃</h2><p>499 件收藏配件｜每個身份有專屬系列</p><div class="ward-controls"><label>身份系列 <select id="wardStage"></select></label><label>部位 <select id="wardSlot"><option value="all">全部</option><option value="neck">領飾</option><option value="head">頭部</option><option value="face">眼鏡</option><option value="back">背包</option><option value="ears">耳機</option></select></label></div><div id="wardPreview" class="reward-preview" aria-label="3D 身份及配件搭配示意"></div><p class="muted" id="wardHint"></p><p class="muted">左側為 3D 身份造型，右側為配件搭配示意。</p><div class="ward-controls" id="bonusControls"><label>太空服 <select id="suitSelect"></select></label><label><input type="checkbox" id="bootsToggle">飛行靴 Lv.25</label><label><input type="checkbox" id="buddyToggle">機器人 Lv.100</label></div><div class="wardrobe" id="items"></div><button id="wardclose">返回</button></dialog>
+<dialog id="ward"><h2>小狗衣櫃</h2><p>499 件收藏配件｜每個身份有專屬系列</p><div class="ward-controls"><label>身份系列 <select id="wardStage"></select></label><label>部位 <select id="wardSlot"><option value="all">全部</option><option value="neck">領飾</option><option value="head">頭部</option><option value="face">眼鏡</option><option value="back">背包</option><option value="ears">耳機</option></select></label></div><div id="wardPreview" class="reward-preview" aria-label="可動身份及實際配件穿戴預覽"></div><p class="muted" id="wardHint"></p><p class="muted">配件即時穿戴在同一隻可動小狗上。</p><div class="ward-controls" id="bonusControls"><label>太空服 <select id="suitSelect"></select></label><label><input type="checkbox" id="bootsToggle">飛行靴 Lv.25</label><label><input type="checkbox" id="buddyToggle">機器人 Lv.100</label></div><div class="wardrobe" id="items"></div><button id="wardclose">返回</button></dialog>
 <dialog id="missionHub"><h2>星際成長任務</h2><p>每 50 級解鎖全新身份，Lv.500 終極進化。切換身份時卸下舊配件，收藏永久保留。</p><div id="missionList" class="mission-list"></div><button id="missionClose">返回</button></dialog><dialog id="prize"><div class="chest" id="chest">🎁</div><div class="reward-views"><div id="evoCompare" hidden><span class="muted">進化前</span><div id="beforePreview" class="reward-preview"></div></div><div id="prizePreview" class="reward-preview" hidden></div></div><h2 id="prizeTitle">新配件解鎖！</h2><p id="prizeText"></p><button class="primary" id="prizeOpen">打開寶箱</button><button class="primary" id="prizeNext" hidden>繼續探險 ➜</button></dialog>
 <script src="data.js"></script><script src="expansion-1.js"></script><script src="expansion-2.js"></script><script src="expansion-3.js"></script><script src="expansion-4.js"></script><script src="expansion-5.js"></script><script src="photos.js"></script><script src="game.js"></script></body></html>
